@@ -1,0 +1,398 @@
+.delete-page-body {
+    color: var(--text);
+}
+
+.delete-noscript-home {
+    color: var(--text);
+    display: block;
+    padding: 16px;
+}
+
+.delete-page {
+    width: min(1120px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 64px 0 96px;
+}
+
+.delete-hero {
+    max-width: 780px;
+    margin-bottom: 42px;
+}
+
+.delete-eyebrow {
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .18em;
+}
+
+.delete-hero h1 {
+    color: var(--text-strong);
+    font-size: clamp(34px, 5vw, 54px);
+    line-height: 1.08;
+    margin: 10px 0 16px;
+}
+
+.delete-lead {
+    color: var(--text-2);
+    font-size: 18px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.delete-layout {
+    align-items: start;
+    display: grid;
+    gap: 48px;
+    grid-template-columns: minmax(0, 1fr) 390px;
+}
+
+.delete-info h2,
+.delete-action-card h2,
+.delete-modal-card h2 {
+    color: var(--text-strong);
+    font-size: 22px;
+    margin: 0 0 18px;
+}
+
+.delete-steps {
+    display: grid;
+    gap: 18px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.delete-steps li {
+    align-items: flex-start;
+    display: flex;
+    gap: 14px;
+}
+
+.delete-step-number {
+    align-items: center;
+    background: var(--accent-bg-2);
+    border: 1px solid var(--accent-border);
+    border-radius: 50%;
+    color: var(--accent);
+    display: inline-flex;
+    flex: 0 0 32px;
+    font-size: 13px;
+    font-weight: 800;
+    height: 32px;
+    justify-content: center;
+}
+
+.delete-steps strong,
+.delete-data-row strong {
+    color: var(--text-strong);
+    display: block;
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.delete-steps p,
+.delete-data-row p,
+.delete-policy-note,
+.delete-state p,
+.delete-modal-card p {
+    color: var(--text-3);
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 0;
+}
+
+.delete-data-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--r-14);
+    margin-top: 38px;
+    padding: 24px;
+}
+
+.delete-data-row {
+    align-items: flex-start;
+    display: flex;
+    gap: 14px;
+    padding: 16px 0;
+}
+
+.delete-data-row + .delete-data-row {
+    border-top: 1px solid var(--border);
+}
+
+.delete-data-icon {
+    align-items: center;
+    border-radius: 50%;
+    display: inline-flex;
+    flex: 0 0 30px;
+    font-size: 17px;
+    font-weight: 800;
+    height: 30px;
+    justify-content: center;
+}
+
+.delete-data-icon--removed {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.delete-data-icon--kept {
+    background: var(--accent-bg);
+    color: var(--accent);
+}
+
+.delete-policy-note {
+    margin-top: 20px;
+}
+
+.delete-policy-note a,
+.delete-cancel-link {
+    color: var(--accent);
+}
+
+.delete-action-card {
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-14);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .24);
+    min-height: 280px;
+    padding: 28px;
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+}
+
+.delete-state--center {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+}
+
+.delete-lock,
+.delete-success-icon {
+    align-items: center;
+    background: var(--panel-light);
+    border-radius: 50%;
+    display: flex;
+    font-size: 24px;
+    height: 58px;
+    justify-content: center;
+    margin: 0 auto 18px;
+    width: 58px;
+}
+
+.delete-success-icon {
+    background: rgba(62, 207, 142, .12);
+    color: var(--success);
+}
+
+.delete-primary-button,
+.delete-danger-button,
+.delete-secondary-button {
+    align-items: center;
+    border: 0;
+    border-radius: var(--r-8);
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-flex;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 20px;
+    text-decoration: none;
+    width: 100%;
+}
+
+.delete-primary-button {
+    background: var(--accent);
+    color: var(--on-accent);
+    margin-top: 22px;
+}
+
+.delete-danger-button {
+    background: var(--danger);
+    color: #fff;
+    margin-top: 18px;
+}
+
+.delete-danger-button:disabled {
+    cursor: not-allowed;
+    opacity: .42;
+}
+
+.delete-secondary-button {
+    background: var(--btn-neutral);
+    color: var(--text);
+    margin-top: 14px;
+}
+
+.delete-account-label {
+    color: var(--text-dim) !important;
+    font-size: 12px !important;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+#deleteUsername {
+    margin: 4px 0 18px;
+    overflow-wrap: anywhere;
+}
+
+.delete-warning {
+    background: var(--danger-bg);
+    border: 1px solid rgba(242, 85, 90, .28);
+    border-radius: var(--r-8);
+    color: #f5b2b4 !important;
+    padding: 12px 14px;
+}
+
+.delete-field {
+    margin-top: 20px;
+}
+
+.delete-field label {
+    color: var(--text-2);
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.delete-field input {
+    background: var(--bg-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-8);
+    box-sizing: border-box;
+    color: var(--text);
+    font: inherit;
+    padding: 12px;
+    width: 100%;
+}
+
+.delete-field input:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+
+.delete-confirm-row {
+    align-items: flex-start;
+    color: var(--text-3);
+    cursor: pointer;
+    display: flex;
+    font-size: 13px;
+    gap: 10px;
+    line-height: 1.55;
+    margin-top: 20px;
+}
+
+.delete-confirm-row input {
+    accent-color: var(--danger);
+    flex: 0 0 auto;
+    margin-top: 3px;
+}
+
+.delete-cancel-link {
+    display: block;
+    font-size: 13px;
+    margin-top: 16px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.delete-message {
+    border-radius: var(--r-8);
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 16px;
+    padding: 10px 12px;
+}
+
+.delete-message--error {
+    background: var(--danger-bg);
+    border: 1px solid rgba(242, 85, 90, .28);
+    color: #f5b2b4;
+}
+
+.delete-spinner {
+    animation: delete-spin .8s linear infinite;
+    border: 3px solid var(--border-strong);
+    border-radius: 50%;
+    border-top-color: var(--accent);
+    height: 28px;
+    margin: 70px 0 16px;
+    width: 28px;
+}
+
+@keyframes delete-spin {
+    to { transform: rotate(360deg); }
+}
+
+.delete-modal {
+    align-items: center;
+    background: rgba(0, 0, 0, .72);
+    display: flex;
+    inset: 0;
+    justify-content: center;
+    padding: 20px;
+    position: fixed;
+    z-index: var(--z-modal);
+}
+
+.delete-modal-card {
+    background: var(--panel);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-14);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .5);
+    max-width: 380px;
+    padding: 28px;
+    text-align: center;
+    width: 100%;
+}
+
+.delete-google-slot {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+    min-height: 44px;
+}
+
+@media (max-width: 768px) {
+    .delete-page {
+        padding: 38px 0 72px;
+        width: min(100% - 32px, 680px);
+    }
+
+    .delete-layout {
+        gap: 32px;
+        grid-template-columns: 1fr;
+    }
+
+    .delete-action-card {
+        position: static;
+    }
+}
+
+@media (max-width: 480px) {
+    .delete-hero h1 {
+        font-size: 32px;
+    }
+
+    .delete-lead {
+        font-size: 16px;
+    }
+
+    .delete-data-card,
+    .delete-action-card {
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .delete-spinner {
+        animation-duration: 1.8s;
+    }
+}

@@ -81,6 +81,10 @@ Dockerfile places the project root at `/app`, making `<root>/avatars` = `/app/av
 Compose volume `avatars_data` mounts. Treat the location as a source-code constant, not as a
 configurable setting.
 
+## 5.1 Account deletion
+
+`DELETE /api/user/account` requires the current password for password accounts or a fresh Google credential for Google-only accounts. It deletes the `User`, friendships, notifications involving the user, support reports, player reports, account-linked analytics events, and the uploaded avatar file. Completed `GameResult` records are retained for result/replay integrity but immediately anonymized by clearing the user ID and replacing the username with `[deleted]`. Admin audit-log targets are also anonymized. The current session is destroyed, other live sockets for the account are disconnected, and leaderboard/sitemap/session caches are invalidated. The public `/delete` page is the web entry point for this workflow.
+
 ## 6. Environment and secret handling
 
 Use `.env.example` as the variable-name inventory and `docker-compose.yml` for production Compose overrides. Never put actual `.env` values, session secrets, API keys, OAuth secrets, database credentials or keystore passwords into docs or commits.

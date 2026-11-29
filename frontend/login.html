@@ -183,6 +183,13 @@
             el.classList.add('visible');
         }
 
+        // Only the account-deletion page needs a post-login return path. Keep the
+        // allowlist explicit so the query parameter cannot become an open redirect.
+        function getReturnPath() {
+            var requested = new URLSearchParams(window.location.search).get('next');
+            return requested === '/delete' ? '/delete' : '/';
+        }
+
         function submitLogin(e) {
             e.preventDefault();
             clearFieldErrors();
@@ -211,7 +218,7 @@
             }).then(function(resp) {
                 if (resp.status === 200) {
                     trackEvent('login-complete', { method: 'password' });
-                    window.location.href = '/';
+                    window.location.href = getReturnPath();
                 } else {
                     showFieldError('loginUsername', d.error_invalid);
                     showFieldError('loginPassword', '');
@@ -231,7 +238,7 @@
             }).then(function(resp) {
                 if (resp.status === 200) {
                     trackEvent(resp.data.created ? 'register-complete' : 'login-complete', { method: 'google' });
-                    window.location.href = '/';
+                    window.location.href = getReturnPath();
                 } else {
                     showGlobalError(dict[getLang()].error_google);
                 }

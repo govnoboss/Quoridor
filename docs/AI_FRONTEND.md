@@ -92,7 +92,7 @@ Main page: `index.html`.
 Other pages in `frontend/` include:
 
 - Authentication: `login.html`, `register.html`, `forgot-password.html`, `reset-password.html`.
-- Help/legal: `rules.html`, `faq.html`, `terms.html`, `privacy.html`.
+- Help/legal: `rules.html`, `faq.html`, `terms.html`, `privacy.html`, `delete.html` (public account-deletion instructions and authenticated deletion form at `/delete`).
 - Player-facing: `leaderboard.html`, `replay.html`, `report.html`, `reports.html` (own reports list, served at `/profile/reports`), `admin-user-reports.html` (moderation UI; check access policy).
 - Administration: `admin.html`, `admin-users.html`, `admin-reports.html`, `admin-logs.html`, `admin-metrics.html`, `admin-bots.html`.
 - Operational/error: `maintenance.html`.
@@ -173,7 +173,7 @@ Sentry (`@sentry/node` on the backend, `@sentry/browser` on the frontend) covers
   Frontend DSN: `SENTRY_FRONTEND_DSN` if set, otherwise falls back to the backend `SENTRY_DSN`
   (both frontend and backend events land in one Sentry project).
 - Pages with Umami + `analytics.js`: `index`, `login`, `register`, `leaderboard`, `rules`, `faq`,
-  `terms`, `privacy`, `forgot-password`, `replay` (profile pages are `index.html` served at `/profiles/:username`).
+  `terms`, `privacy`, `delete`, `forgot-password`, `replay` (profile pages are `index.html` served at `/profiles/:username`).
 - Admin/service pages (`admin-*`, `maintenance`, `reset-password`, `report`, `reports`) have no Umami.
   `admin-metrics.html` keeps only `analytics.js` (internal), so `admin-metrics-viewed` never reaches Umami.
 - Umami events arriving before `script.js` (defer) has loaded are queued in `analytics.js` and flushed

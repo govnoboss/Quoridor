@@ -16,7 +16,7 @@ Redis store); protected routes return `401` when there is no session.
 | GET | `/js/mp4-muxer.js` | `node_modules/mp4-muxer` served for replay video export |
 | GET | `/login` `/register` `/forgot-password` `/reset-password` | auth pages (`/login`, `/register` are `noindex,follow`) |
 | GET | `/rules` `/how-to-play` (301 → `/rules`) `/faq` | info pages |
-| GET | `/terms` `/privacy` `/report` `/profile/reports` | user pages |
+| GET | `/terms` `/privacy` `/delete` `/report` `/profile/reports` | user pages; `/delete` is the public account-deletion resource used by Google Play |
 | GET | `/leaderboard` `/replay/:id` | content pages |
 | GET | `/profiles/:username` | SPA with server-injected meta: `<title>`/description/OG/canonical built from the user (`unknown user → 404 page`); indexed |
 | GET | `/lobby/:lobbyCode` | SPA with `noindex, nofollow` + invite OG snippet (messenger previews); invalid code → redirect `/` |
@@ -53,7 +53,7 @@ Redis store); protected routes return `401` when there is no session.
 | POST | `/api/user/upload-avatar` | `multipart/form-data`, field `avatar` (JPEG/PNG/WebP, ≤ 5 MB) → resized to 256×256 WebP at `avatars/<userId>.webp` |
 | POST | `/api/user/password` | `{ currentPassword, newPassword }` (`googleCredential` instead of `currentPassword` for Google accounts; bumps `sessionVersion`, keeps current session) |
 | GET | `/api/user/history` | paginated own game history |
-| DELETE | `/api/user/account` | delete own account and data |
+| DELETE | `/api/user/account` | delete own account after password or fresh Google reauthentication; deletes account-linked profile/support/social/notification/analytics records and uploaded avatar, anonymizes retained completed-game records |
 
 ## Profiles / Leaderboard (public)
 

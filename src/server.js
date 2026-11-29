@@ -87,6 +87,8 @@ const { RedisStore } = require('connect-redis');
 const path = require('path');
 const Friendship = require('./models/Friendship');
 const Notification = require('./models/Notification');
+const UserReport = require('./models/UserReport');
+const AdminLog = require('./models/AdminLog');
 
 const sessionRedisClient = redisPkg.createClient({
     url: process.env.REDIS_URL || 'redis://localhost:6379',
@@ -1492,20 +1494,44 @@ app.delete('/api/user/account', async (req, res) => {
 
     const userId = req.session.userId;
 
-    await Friendship.deleteMany({
-      $or: [{ requester: userId }, { recipient: userId }]
-    });
+    // Remove account-linked records before deleting the user document. Completed games are
+    // retained only in anonymized form so existing results and replay links remain valid.
+    await Promise.all([
+      Friendship.deleteMany({ $or: [{ requester: userId }, { recipient: userId }] }),
+      Notification.deleteMany({ $or: [{ recipient: userId }, { 'data.requesterId': userId }] }),
+      Report.deleteMany({ userId }),
+      UserReport.deleteMany({ $or: [{ reporter: userId }, { target: userId }] }),
+      AnalyticsEvent.deleteMany({ userId }),
+      GameResult.updateMany(
+        { 'playerWhite.id': userId },
+        { $set: { 'playerWhite.username': '[deleted]', 'playerWhite.id': null } }
+      ),
+      GameResult.updateMany(
+        { 'playerBlack.id': userId },
+        { $set: { 'playerBlack.username': '[deleted]', 'playerBlack.id': null } }
+      ),
+      AdminLog.updateMany(
+        { target: userId },
+        { $set: { target: null, targetUsername: '[deleted]' } }
+      )
+    ]);
 
-    await GameResult.updateMany(
-      { 'playerWhite.id': userId },
-      { $set: { 'playerWhite.username': '[deleted]', 'playerWhite.id': null } }
-    );
-    await GameResult.updateMany(
-      { 'playerBlack.id': userId },
-      { $set: { 'playerBlack.username': '[deleted]', 'playerBlack.id': null } }
-    );
+    const localAvatarPath = path.join(AVATARS_DIR, `${userId}.webp`);
+    try { await fs.promises.unlink(localAvatarPath); } catch { /* no local avatar */ }
 
     await User.findByIdAndDelete(userId);
+    svCache.delete(String(userId));
+    clearLeaderboardCache();
+    clearSitemapCache();
+    await Redis.clearActiveLobbyForUser(userId).catch(() => {});
+
+    // Revoke any other live browser/app connections for the deleted account.
+    for (const socket of io.sockets.sockets.values()) {
+      if (socket.userId && String(socket.userId) === String(userId)) {
+        socket.emit('forceDisconnect', { reason: 'Account deleted' });
+        socket.disconnect(true);
+      }
+    }
 
     req.session.destroy(err => {
       if (err) console.error('[DELETE ACCOUNT] Session destroy error:', err);
@@ -1968,6 +1994,7 @@ app.get('/forgot-password', (req, res) => res.sendFile(path.join(__dirname, '../
 app.get('/reset-password', (req, res) => res.sendFile(path.join(__dirname, '../frontend/reset-password.html')));
 app.get('/terms', (req, res) => res.sendFile(path.join(__dirname, '../frontend/terms.html')));
 app.get('/privacy', (req, res) => res.sendFile(path.join(__dirname, '../frontend/privacy.html')));
+app.get('/delete', (req, res) => res.sendFile(path.join(__dirname, '../frontend/delete.html')));
 app.get('/report', (req, res) => res.sendFile(path.join(__dirname, '../frontend/report.html')));
 app.get('/profile/reports', (req, res) => res.sendFile(path.join(__dirname, '../frontend/reports.html')));
 app.get('/admin/reports', requireAdmin, (req, res) => res.sendFile(path.join(__dirname, '../frontend/admin-reports.html')));
@@ -1990,9 +2017,6 @@ const reportLimiter = rateLimit({
 registerNotificationRoutes({ app, User, Report, Notification, service: notificationService, reportLimiter, requireAdmin, getClientIp });
 
 // --- ADMIN USER MANAGEMENT ---
-
-const UserReport = require('./models/UserReport');
-const AdminLog = require('./models/AdminLog');
 
 async function logAdminAction(adminId, action, targetId, targetUsername, details = {}) {
     try {

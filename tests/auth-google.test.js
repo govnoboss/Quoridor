@@ -205,6 +205,23 @@ jest.mock('../src/models/BotSettings', () => {
     M.findOneAndUpdate = jest.fn().mockResolvedValue(null);
     return M;
 });
+jest.mock('../src/models/Notification', () => ({
+    deleteMany: jest.fn().mockResolvedValue({ deletedCount: 0 })
+}));
+jest.mock('../src/models/Report', () => ({
+    deleteMany: jest.fn().mockResolvedValue({ deletedCount: 0 })
+}));
+jest.mock('../src/models/UserReport', () => ({
+    deleteMany: jest.fn().mockResolvedValue({ deletedCount: 0 })
+}));
+jest.mock('../src/models/AnalyticsEvent', () => ({
+    insertMany: jest.fn().mockResolvedValue([]),
+    deleteMany: jest.fn().mockResolvedValue({ deletedCount: 0 })
+}));
+jest.mock('../src/models/AdminLog', () => ({
+    create: jest.fn().mockResolvedValue(null),
+    updateMany: jest.fn().mockResolvedValue({ modifiedCount: 0 })
+}));
 
 const request = require('supertest');
 const bcrypt = require('bcryptjs');
@@ -374,6 +391,11 @@ describe('POST /api/auth/google', () => {
         const res = await agent.delete('/api/user/account').send({ googleCredential: `reauth:${challenge.body.nonce}` });
         expect(res.status).toBe(200);
         expect(await User.findOne({ username: 'googdel' })).toBeNull();
+        expect(require('../src/models/Notification').deleteMany).toHaveBeenCalled();
+        expect(require('../src/models/Report').deleteMany).toHaveBeenCalledWith({ userId: expect.anything() });
+        expect(require('../src/models/UserReport').deleteMany).toHaveBeenCalled();
+        expect(require('../src/models/AnalyticsEvent').deleteMany).toHaveBeenCalledWith({ userId: expect.anything() });
+        expect(require('../src/models/AdminLog').updateMany).toHaveBeenCalled();
     });
 
     it('requires the correct password to delete a password account', async () => {

@@ -810,6 +810,15 @@ describe('SEO routes', () => {
         clearSitemapCache();
     });
 
+    it('GET /delete serves the public account-deletion resource', async () => {
+        const res = await request(app).get('/delete');
+        expect(res.status).toBe(200);
+        expect(res.text).toContain('<title>Delete your account | PlayQuor</title>');
+        expect(res.text).toContain('<link rel="canonical" href="https://playquor.org/delete" />');
+        expect(res.text).toContain('What happens to your data');
+        expect(res.text).toContain('/js/delete-account.js?v=1.0.0');
+    });
+
     it('GET unknown page returns 404 with the 404 page (no soft-404)', async () => {
         const res = await request(app).get('/definitely-not-a-page');
         expect(res.status).toBe(404);
