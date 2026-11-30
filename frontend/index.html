@@ -49,7 +49,7 @@
   <link rel="stylesheet" href="/css/tokens.css?v=2.0.1" type="text/css" />
   <link rel="stylesheet" href="/css/components.css?v=1.2.0" type="text/css" />
   <link rel="stylesheet" href="/css/header.css?v=1.1.1" type="text/css" />
-  <link rel="stylesheet" href="/css/style.css?v=1.0.42" type="text/css">
+  <link rel="stylesheet" href="/css/style.css?v=1.0.43" type="text/css">
   <link rel="stylesheet" href="/css/auth.css?v=1.0.6" type="text/css" />
   <link rel="stylesheet" href="/css/profile.css?v=1.0.11" type="text/css" />
 
@@ -468,6 +468,11 @@
           <select id="soundSelectInline" class="pq-select">
             <option value="on" data-i18n="sound_on">On</option>
             <option value="off" data-i18n="sound_off">Off</option>
+          </select>
+          <label for="wallMagnifierSelectInline" data-touch-setting hidden data-i18n="label_wall_magnifier">Wall placement magnifier:</label>
+          <select id="wallMagnifierSelectInline" class="pq-select" data-touch-setting hidden>
+            <option value="on" data-i18n="sound_on">On</option>
+            <option value="off" data-i18n="sound_off" selected>Off</option>
           </select>
         </div>
         <button class="pq-btn pq-btn--primary pq-btn--block" onclick="UI.saveSettingsInline()" data-i18n="btn_save">Save</button>
@@ -949,6 +954,11 @@
         <option value="on" data-i18n="sound_on">Вкл</option>
         <option value="off" data-i18n="sound_off">Выкл</option>
       </select>
+      <label for="wallMagnifierSelect" data-touch-setting hidden data-i18n="label_wall_magnifier">Лупа при установке стен:</label>
+      <select id="wallMagnifierSelect" data-touch-setting hidden>
+        <option value="on" data-i18n="sound_on">Вкл</option>
+        <option value="off" data-i18n="sound_off" selected>Выкл</option>
+      </select>
     </div>
     <br>
     <button onclick="UI.saveSettings()" data-i18n="btn_save">Сохранить</button>
@@ -1049,7 +1059,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
   <script src="/js/game-clock.js?v=2.0.0"></script>
   <script src="/js/notifications.js?v=1.0.0"></script>
-  <script src="/js/ui.js?v=1.2.1"></script>
+  <script src="/js/ui.js?v=1.2.2"></script>
   <script src="/js/net.js?v=1.2.1"></script>
   <script src="/shared.js?v=1.1.0"></script>
   <script src="/js/eval-shared.js?v=1.0.0"></script>
@@ -1059,7 +1069,7 @@
        global Shared for the rules. Replaces the old /js/ai-core.js. -->
   <script src="/js/ai-v1.js?v=1.3.2"></script>
   <script src="/js/board-renderer.js?v=1.0.6"></script>
-  <script src="/js/game.js?v=1.3.2"></script>
+  <script src="/js/game.js?v=1.3.3"></script>
 </body>
 
 </html>

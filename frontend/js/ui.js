@@ -1,4 +1,5 @@
 const UI = {
+  wallMagnifierEnabled: false,
   // Добавленные переменные для таймера
   searchTimerInterval: null,
   searchTime: 0,
@@ -77,6 +78,7 @@ const UI = {
       theme_dark: "Тёмная",
       label_lang: "Язык:",
       label_sound: "Звук:",
+      label_wall_magnifier: "Лупа при установке стен:",
       room_time_label: "Время на партию", room_time_none: "Без таймера", room_time_1: "1 минута каждому",
       room_time_3: "3 минуты каждому", room_time_5: "5 минут каждому", room_time_10: "10 минут каждому",
       room_time_hint: "Время каждому на всю партию, без добавления.",
@@ -434,6 +436,7 @@ const UI = {
       theme_dark: "Dark",
       label_lang: "Language:",
       label_sound: "Sound:",
+      label_wall_magnifier: "Wall placement magnifier:",
       room_time_label: "Time control", room_time_none: "No time limit", room_time_1: "1 minute per player",
       room_time_3: "3 minutes per player", room_time_5: "5 minutes per player", room_time_10: "10 minutes per player",
       room_time_hint: "Time is for the whole game, without increment.",
@@ -885,7 +888,7 @@ const UI = {
     this.showDynamicPanel('panelMode');
   },
 
-  showSettings() { this.showDynamicPanel('panelSettings'); },
+  showSettings() { this.syncWallMagnifierSettings(); this.showDynamicPanel('panelSettings'); },
 
   showInfoPanel(panelId) {
     document.querySelectorAll('.info-content').forEach(p => p.classList.remove('active'));
@@ -995,7 +998,35 @@ const UI = {
     localStorage.setItem('quoridor-lang', lang);
   },
 
+  syncWallMagnifierSettings() {
+    const touch = navigator.maxTouchPoints > 0 || !!window.matchMedia?.('(any-pointer: coarse)').matches;
+    document.querySelectorAll('[data-touch-setting]').forEach(el => { el.hidden = !touch; });
+    for (const id of ['wallMagnifierSelect', 'wallMagnifierSelectInline']) {
+      const select = document.getElementById(id);
+      if (select) select.value = this.wallMagnifierEnabled ? 'on' : 'off';
+    }
+  },
+
+  loadWallMagnifierPreference() {
+    try {
+      this.wallMagnifierEnabled = localStorage.getItem('quoridor-wall-magnifier') === 'on';
+    } catch { this.wallMagnifierEnabled = false; }
+    this.syncWallMagnifierSettings();
+  },
+
+  saveWallMagnifierPreference(id) {
+    const select = document.getElementById(id);
+    if (!select || select.hidden) return;
+    this.wallMagnifierEnabled = select.value === 'on';
+    try {
+      localStorage.setItem('quoridor-wall-magnifier', this.wallMagnifierEnabled ? 'on' : 'off');
+    } catch { /* Keep the choice for this session when storage is unavailable. */ }
+    this.syncWallMagnifierSettings();
+    if (typeof Game !== 'undefined' && Game.ctx) Game.draw();
+  },
+
   saveSettings() {
+    this.saveWallMagnifierPreference('wallMagnifierSelect');
     const theme = document.getElementById('themeSelect').value;
     const lang = document.getElementById('langSelect').value;
     const sound = document.getElementById('soundSelect').value;
@@ -1010,6 +1041,7 @@ const UI = {
   },
 
   saveSettingsInline() {
+    this.saveWallMagnifierPreference('wallMagnifierSelectInline');
     // Селект темы удалён из разметки (в наборе только Dark) — null-safe.
     const themeEl = document.getElementById('themeSelectInline');
     const lang = document.getElementById('langSelectInline').value;
@@ -3455,6 +3487,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const savedTheme = localStorage.getItem('quoridor-theme') || 'dark';
   const savedLang = localStorage.getItem('quoridor-lang') || 'en';
   const savedSound = localStorage.getItem('quoridor-sound') || 'on';
+  UI.loadWallMagnifierPreference();
 
   document.body.className = savedTheme;
 

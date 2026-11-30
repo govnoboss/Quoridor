@@ -30,6 +30,31 @@ Check `frontend/index.html` for exact version strings and order before editing. 
 
 ## 2. JavaScript modules
 
+### Optional touch wall magnifier (2026-11-30)
+
+Touch-capable clients have a RU/EN “Wall placement magnifier” on/off select in
+the existing settings forms. It defaults off and persists as
+`quoridor-wall-magnifier=on|off` in localStorage; `UI.wallMagnifierEnabled` holds
+the current session choice. `loadWallMagnifierPreference()`,
+`syncWallMagnifierSettings()` and `saveWallMagnifierPreference(selectId)` restore,
+synchronize and save both forms. Non-touch clients hide this setting.
+
+`Game.drawWallMagnifier()` copies the already rendered board and snapped wall
+preview into a reusable offscreen canvas, then draws a circular lens directly on
+the board, before the floating inventory wall. Diameter is 120 CSS px, zoom 1.3x
+(diameter shrinks on boards narrower than 300px). The lens samples under the
+finger, prefers the upper-right position and moves/clamps within the board near
+edges. It uses the board background so transparent grid gaps remain visible.
+Only touch wall drags during actionable live turns show the enabled lens; mouse,
+pawns, history and replay do not. Both wall drag starters retain the initiating
+pointer ID; other fingers cannot replace/move/release that wall. `pointercancel`
+clears the drag without placing a wall. Releasing still uses the existing wall
+placement path and online server authority, with no confirmation controls.
+
+Coverage: `tests/game-input.test.js`, `tests/wall-magnifier-settings.test.js`.
+Local browser checks use the actual frontend at 390×844, with synthetic touch
+events in a separate temporary fixture; physical-device acceptance is pending.
+
 ### Pawn input (2026-11-23)
 
 `game.js?v=1.3.0` shows legal pawn destinations immediately during an actionable

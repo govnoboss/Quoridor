@@ -38,6 +38,74 @@ function client() {
     return { game, context, handlers, globalHandlers, canvas, tap, event };
 }
 
+describe('touch wall magnifier', () => {
+    test('only the initiating finger can move, release or cancel a wall', () => {
+        const { game, handlers, globalHandlers, event } = client();
+        const first = { ...event(4, 4, 'touch'), pointerId: 7 };
+        game.startWallDrag(false, first);
+        expect(game.state.drag.touch).toBe(true);
+        const original = { ...game.state.drag };
+        game.startWallDrag(true, { ...first, pointerId: 8 });
+        handlers.pointerdown({ ...event(8, 4, 'touch'), pointerId: 8 });
+        expect(game.state.drag).toEqual(original);
+        globalHandlers.pointermove({ ...event(3, 3, 'touch'), pointerId: 8 });
+        globalHandlers.pointerup({ ...first, pointerId: 8 });
+        expect(game.state.drag).toEqual(original);
+        globalHandlers.pointercancel(first);
+        expect(game.state.drag).toBeNull();
+        expect(game.state.history).toHaveLength(0);
+    });
+
+    test.each([false, true])('releasing a touch wall keeps online state authoritative (vertical=%s)', vertical => {
+        const { game, context, globalHandlers, event } = client();
+        context.Net.isOnline = true;
+        const e = { ...event(3, 3, 'touch', 0.5, 0.5), pointerId: 7 };
+        game.startWallDrag(vertical, e);
+        globalHandlers.pointerup(e);
+        expect(context.Net.sendMove).toHaveBeenCalledTimes(1);
+        expect(context.Net.sendMove).toHaveBeenCalledWith({ type: 'wall', r: 3, c: 3, isVertical: vertical });
+        expect(game.state.history).toHaveLength(0);
+        expect(game.state.players[0].wallsLeft).toBe(10);
+        expect(game.state.drag).toBeNull();
+    });
+
+    test('renders 120 CSS px at 1.3x, samples under finger and stays inside the board', () => {
+        const { game, context, canvas } = client();
+        context.UI.wallMagnifierEnabled = true;
+        canvas.width = canvas.height = 2160;
+        const bufferContext = { clearRect: jest.fn(), fillRect: jest.fn(), drawImage: jest.fn() };
+        context.document.createElement = () => ({ getContext: () => bufferContext });
+        game.ctx = Object.fromEntries(['save', 'restore', 'beginPath', 'arc', 'clip', 'drawImage', 'stroke'].map(k => [k, jest.fn()]));
+        game.boardTheme = () => ({ wall: '#ffa500' });
+        game.state.drag = { type: 'wall', touch: true, x: 540, y: 540 };
+        game.drawWallMagnifier();
+        expect(bufferContext.fillRect).toHaveBeenCalled();
+        const crop = bufferContext.drawImage.mock.calls[0];
+        expect(crop[3]).toBeCloseTo(720 / 1.3);
+        expect(crop[1] + crop[3] / 2).toBeCloseTo(1080);
+        expect(crop[2] + crop[4] / 2).toBeCloseTo(1080);
+        expect(game.ctx.arc.mock.calls[0][2]).toBeCloseTo(180);
+        for (const x of [0, 1080]) for (const y of [0, 1080]) {
+            game.state.drag.x = x; game.state.drag.y = y;
+            game.drawWallMagnifier();
+            const [cx, cy, radius] = game.ctx.arc.mock.calls.at(-1);
+            expect(cx - radius).toBeGreaterThanOrEqual(0);
+            expect(cy - radius).toBeGreaterThanOrEqual(0);
+            expect(cx + radius).toBeLessThanOrEqual(1080);
+            expect(cy + radius).toBeLessThanOrEqual(1080);
+        }
+        game.ctx.drawImage.mockClear();
+        context.UI.wallMagnifierEnabled = false;
+        game.drawWallMagnifier();
+        context.UI.wallMagnifierEnabled = true;
+        game.state.drag.touch = false;
+        game.drawWallMagnifier();
+        game.state.drag.touch = true; game.isInputBlocked = true;
+        game.drawWallMagnifier();
+        expect(game.ctx.drawImage).not.toHaveBeenCalled();
+    });
+});
+
 describe('pawn movement without selecting the pawn', () => {
     test('shows legal destinations immediately and updates them after a local turn', () => {
         const { game, tap } = client();

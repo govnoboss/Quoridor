@@ -3625,3 +3625,4 @@ canvas {
 }
 
 
+[data-touch-setting][hidden] { display: none !important; }

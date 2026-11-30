@@ -266,6 +266,7 @@ const Game = {
       return v || fallback;
     };
     this._boardTheme = {
+      board: cssVar('--board', '#0a0b0d'),
       cellFill: cssVar('--cell-2'),
       coordColor: cssVar('--text-faint'),
       fontFamily: cssVar('--font-sans', 'Manrope, sans-serif'),
@@ -1352,6 +1353,7 @@ const Game = {
           this.ctx.fillRect(x, y, len - this.CONFIG.gap * 2, this.CONFIG.wallThick);
         }
       }
+      this.drawWallMagnifier();
       // Рисуем стену под курсором (саму "руку")
       this.ctx.fillStyle = this.boardTheme().accentLight;
       const w = this.state.drag.isVertical ? this.CONFIG.wallThick : this.CONFIG.cellSize * 2;
@@ -1954,11 +1956,57 @@ const Game = {
     });
   },
 
-  /**
-   * Инициализирует перетаскивание стены из инвентаря.
-   * @param {PointerEvent} e Событие указателя.
-   */
+  /** Draw a touch-only 120 CSS px lens with 1.3x magnification on the board. */
+  drawWallMagnifier() {
+    const drag = this.state.drag;
+    if (!drag || drag.type !== 'wall' || !drag.touch ||
+        UI.wallMagnifierEnabled !== true || !this.canPlayTurn()) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const size = this.CONFIG.cellSize * this.CONFIG.gridCount;
+    if (!rect.width || !rect.height || drag.x < 0 || drag.y < 0 || drag.x > size || drag.y > size) return;
+    const scale = size / rect.width;
+    const radius = Math.min(60, rect.width * 0.2) * scale;
+    const margin = 4 * scale;
+    const dx = radius + 44 * scale, dy = radius + 18 * scale;
+    const candidates = [[dx, -dy], [-dx, -dy], [dx, dy], [-dx, dy]];
+    const fits = ([x, y]) => x - radius >= margin && y - radius >= margin &&
+      x + radius <= size - margin && y + radius <= size - margin;
+    const positions = candidates.map(([x, y]) => [drag.x + x, drag.y + y]);
+    const clamp = value => Math.max(radius + margin, Math.min(size - radius - margin, value));
+    // Near an edge, keep the complete lens on the board and away from the finger.
+    const [x, y] = positions.find(fits) || positions.map(([cx, cy]) => [clamp(cx), clamp(cy)])
+      .sort((a, b) => Math.hypot(b[0] - drag.x, b[1] - drag.y) - Math.hypot(a[0] - drag.x, a[1] - drag.y))[0];
+    const backingScale = this.canvas.width / size;
+    const diameter = radius * 2;
+    const pixels = Math.max(1, Math.round(diameter / scale * (window.devicePixelRatio || 1)));
+    const buffer = this.wallMagnifierCanvas || (this.wallMagnifierCanvas = document.createElement('canvas'));
+    if (buffer.width !== pixels || buffer.height !== pixels) buffer.width = buffer.height = pixels;
+    const bufferCtx = buffer.getContext('2d');
+    bufferCtx.clearRect(0, 0, pixels, pixels);
+    bufferCtx.fillStyle = this.boardTheme().board;
+    bufferCtx.fillRect(0, 0, pixels, pixels);
+    const crop = diameter * backingScale / 1.3;
+    // Copy before painting the lens and floating wall, so neither is magnified recursively.
+    bufferCtx.drawImage(this.canvas, drag.x * backingScale - crop / 2,
+      drag.y * backingScale - crop / 2, crop, crop, 0, 0, pixels, pixels);
+    this.ctx.save();
+    this.ctx.beginPath();
+    this.ctx.arc(x, y, radius, 0, Math.PI * 2);
+    this.ctx.clip();
+    this.ctx.drawImage(buffer, x - radius, y - radius, diameter, diameter);
+    this.ctx.restore();
+    this.ctx.save();
+    this.ctx.strokeStyle = this.boardTheme().wall;
+    this.ctx.lineWidth = 2 * scale;
+    this.ctx.beginPath();
+    this.ctx.arc(x, y, radius, 0, Math.PI * 2);
+    this.ctx.stroke();
+    this.ctx.restore();
+  },
+
+  /** Start a wall drag from the player's inventory. */
   startWallDragFromInventory(e) {
+    if (this.state.drag?.touch) return;
     if (this.isInputBlocked || this.isGameOver) return;
     // Защита: нельзя брать стену, если сейчас не наш ход (в онлайн или против бота)
     if (this.myPlayerIndex !== -1 && this.state.currentPlayer !== this.myPlayerIndex) return;
@@ -1975,6 +2023,8 @@ const Game = {
     // Стенки в инвентаре горизонтальные, но при перетаскивании можно будет повернуть
     this.state.drag = {
       type: 'wall',
+      touch: e.pointerType === 'touch',
+      pointerId: e.pointerId,
       isVertical: false, // Начинаем с горизонтальной
       x: (e.clientX - rect.left) * scaleX,
       y: (e.clientY - rect.top) * scaleY
@@ -1991,6 +2041,7 @@ const Game = {
    * @param {PointerEvent} e Событие указателя.
    */
   startWallDrag(vertical, e) {
+    if (this.state.drag?.touch) return;
     if (this.isInputBlocked) return;
     if (this.state.players[this.state.currentPlayer].wallsLeft <= 0) return;
     const rect = this.canvas.getBoundingClientRect();
@@ -2000,6 +2051,8 @@ const Game = {
 
     this.state.drag = {
       type: 'wall',
+      touch: e.pointerType === 'touch',
+      pointerId: e.pointerId,
       isVertical: vertical,
       x: (e.clientX - rect.left) * scaleX,
       y: (e.clientY - rect.top) * scaleY
@@ -2227,6 +2280,7 @@ const Game = {
 
     // === 7.2. Перемещение (pointermove) ===
     window.addEventListener('pointermove', e => {
+      if (this.state.drag?.touch && this.state.drag.pointerId !== e.pointerId) return;
       const rect = this.canvas.getBoundingClientRect();
       const logicalSize = this.CONFIG.cellSize * this.CONFIG.gridCount;
       const scaleX = logicalSize / rect.width;
@@ -2299,9 +2353,18 @@ const Game = {
       this.draw();
     });
 
+    window.addEventListener('pointercancel', e => {
+      if (!this.state.drag || (this.state.drag.touch && this.state.drag.pointerId !== e.pointerId)) return;
+      this.state.drag = null;
+      this.state.hoverWall = null;
+      this.canvas.style.cursor = 'default';
+      this.draw();
+    });
+
     // === 7.3. Окончание перетаскивания (pointerup) ===
     window.addEventListener('pointerup', e => {
       if (!this.state.drag) return;
+      if (this.state.drag.touch && this.state.drag.pointerId !== e.pointerId) return;
       if (this.isReplayMode) return;
 
       const rect = this.canvas.getBoundingClientRect();
